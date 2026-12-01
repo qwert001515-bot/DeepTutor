@@ -823,6 +823,12 @@ a.dt-panel-row:hover, button.dt-panel-row:hover, .dt-panel-row[aria-pressed="tru
     background: var(--background); box-shadow: var(--dt-shadow-sm);
   }
 }
+@media (min-width: 1024px) and (max-width: 1279.98px) and (orientation: landscape) {
+  :root[data-ui-layout="modern"] .dt-reading-desk .dt-reading-companion[data-companion-layout="docked"] {
+    margin: 8px 8px 8px 0; overflow: hidden; border-radius: 14px;
+    background: var(--background); box-shadow: var(--dt-shadow-sm);
+  }
+}
 /* The bar names the document only when one is open. */
 .dt-reading-bar:has(.dt-reader-head-slot:empty) .dt-reading-crumb-sep { display: none; }
 .dt-reader-head-slot > span:first-of-type { font-size: 13px; }
@@ -836,3 +842,33 @@ a.dt-panel-row:hover, button.dt-panel-row:hover, .dt-panel-row[aria-pressed="tru
 /* What every option in a section does, said once beside its title. */
 .dt-tray-section { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .dt-tray-section-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; color: rgb(var(--dt-ink, 55 53 47) / 0.4); }
+
+/* Mobile & coarse-pointer touch targets: meet >= 44x44px hit-area guidance
+   without altering compact desktop pointer density. */
+@media (max-width: 767.98px), (pointer: coarse) {
+  .dt-nav-icon,
+  .dt-navigation-actions .dt-nav-icon {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .dt-navigation-row,
+  .dt-overview-row > a,
+  .dt-record-node-row,
+  .dt-record-question,
+  .dt-workspace-trigger,
+  .dt-menu-item,
+  .dt-menu-slot :is(a, button),
+  .dt-new-conversation {
+    min-height: 44px;
+  }
+  .dt-sidebar-header {
+    height: auto;
+    min-height: 52px;
+  }
+  .dt-sidebar-header > .dt-nav-icon {
+    opacity: 1;
+  }
+  .dt-category-bar [role="tab"] {
+    min-height: 44px;
+  }
+}

@@ -54,7 +54,7 @@ export default function SessionHandoffPage() {
   }, [handoff]);
 
   return (
-    <div className="min-h-screen bg-[var(--background)] px-4 py-10">
+    <div className="min-h-dvh bg-[var(--background)] px-4 py-10">
       <div className="mx-auto max-w-xl">
         <Link
           href="/profile"

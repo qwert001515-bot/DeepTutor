@@ -86,6 +86,7 @@ export function ReadingCompanion({
   onOpenLinker,
   prefillInputRef,
   head,
+  layoutMode = "overlay",
 }: {
   workspaceId: string;
   /** The material currently open in the reader, if any. */
@@ -101,6 +102,8 @@ export function ReadingCompanion({
   prefillInputRef: React.MutableRefObject<((text: string) => void) | null>;
   /** The sheet's own header, with the companion's controls. */
   head?: React.ReactNode;
+  /** Layout placement: side overlay on phones, stacked bottom split on portrait tablets, or docked column on landscape tablets / desktop. */
+  layoutMode?: "overlay" | "stacked" | "docked";
 }) {
   const { t } = useTranslation();
   const {
@@ -364,8 +367,18 @@ export function ReadingCompanion({
     [],
   );
 
+  const asidePlacementClass =
+    layoutMode === "docked"
+      ? "static row-span-2 row-start-1 w-auto shadow-none [grid-column:-2/-1]"
+      : layoutMode === "stacked"
+        ? "static row-start-3 col-span-full w-full border-t border-[var(--border)] shadow-none"
+        : "absolute inset-y-0 right-0 z-30 w-[min(420px,100%)] shadow-[-18px_0_42px_rgba(0,0,0,.12)] xl:static xl:row-span-2 xl:row-start-1 xl:w-auto xl:shadow-none xl:[grid-column:-2/-1]";
+
   return (
-    <aside className="dt-reading-companion absolute inset-y-0 right-0 z-30 flex w-[min(420px,100%)] min-h-0 min-w-0 flex-col bg-[var(--card)] shadow-[-18px_0_42px_rgba(0,0,0,.12)] dark:bg-[var(--background)] xl:static xl:row-span-2 xl:row-start-1 xl:w-auto xl:shadow-none xl:[grid-column:-2/-1]">
+    <aside
+      data-companion-layout={layoutMode}
+      className={`dt-reading-companion flex min-h-0 min-w-0 flex-col bg-[var(--card)] dark:bg-[var(--background)] ${asidePlacementClass}`}
+    >
       {head}
       {/* Its own header on its own sheet: what the companion is doing and
           its three controls sit with it, not across the page in the bar.

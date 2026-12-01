@@ -17,6 +17,21 @@ export function wsUrl(path: string): string {
   return scopedUrl(path);
 }
 
+/**
+ * Resolve a relative WebSocket path (e.g. `/ws?dt_workspace=`) against the
+ * current browser origin (`ws://` or `wss://`). Relative WebSocket URLs fail
+ * on older iOS/iPadOS Safari (< 17.4) and some mobile WebViews, while deriving
+ * from `window.location` preserves single-port tunnel proxying with zero
+ * hardcoded `localhost` references.
+ */
+export function resolveBrowserWebSocketUrl(pathOrUrl: string): string {
+  if (/^wss?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  if (typeof window === "undefined" || !window.location?.host) return pathOrUrl;
+  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+  const normalizedPath = pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`;
+  return `${protocol}//${window.location.host}${normalizedPath}`;
+}
+
 export function parseAuthEnabled(raw: string | undefined): boolean {
   return /^(1|true|yes|on)$/i.test((raw ?? "").trim());
 }

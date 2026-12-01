@@ -241,10 +241,10 @@ export function SourceNavigator({
         <button
           type="button"
           onClick={onClose}
-          className="flex size-7 shrink-0 items-center justify-center rounded-md text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
+          className="flex size-11 shrink-0 items-center justify-center rounded-md text-[var(--muted-foreground)] hover:bg-[var(--muted)] md:size-7"
           aria-label={t("Close contents")}
         >
-          <X size={13} />
+          <X size={15} className="md:h-[13px] md:w-[13px]" />
         </button>
       </div>
 

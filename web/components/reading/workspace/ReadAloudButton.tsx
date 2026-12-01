@@ -36,7 +36,7 @@ export function ReadAloudButton({ disabled }: { disabled?: boolean }) {
         }
         aria-label={label}
         aria-pressed={shared.speaking}
-        className={`flex size-7 shrink-0 items-center justify-center rounded-md transition hover:bg-[var(--muted)] disabled:cursor-not-allowed disabled:opacity-40 ${
+        className={`flex size-11 shrink-0 items-center justify-center rounded-md transition hover:bg-[var(--muted)] disabled:cursor-not-allowed disabled:opacity-40 md:size-7 ${
           shared.speaking
             ? "text-[var(--primary)]"
             : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
@@ -73,7 +73,7 @@ export function PageToolButtons({
   const shared = useReadingActions();
   if (!shared || shared.ageMode !== "default") return null;
   const buttonClass =
-    "flex size-7 shrink-0 items-center justify-center rounded-md text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-40";
+    "flex size-11 shrink-0 items-center justify-center rounded-md text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-40 md:size-7";
   return (
     <>
       <Tooltip label={t("Quiz me on this page")}>

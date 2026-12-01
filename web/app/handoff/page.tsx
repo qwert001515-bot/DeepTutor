@@ -50,7 +50,7 @@ function HandoffPageContent() {
   }, [finish, searchParams]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--background)] px-4">
+    <main className="flex min-h-dvh items-center justify-center bg-[var(--background)] px-4">
       <div className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--card)] p-7 shadow-sm">
         <div className="flex items-center gap-2.5">
           <KeyRound size={18} className="text-[var(--primary)]" />

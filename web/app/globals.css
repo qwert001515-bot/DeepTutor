@@ -1237,6 +1237,18 @@ body[data-picker-open] .dt-breathing-text {
       0 16px 40px -16px color-mix(in srgb, var(--foreground) 18%, transparent);
   }
 }
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  /* Tablet landscape (e.g. iPad 1024x768 / 1180x820): cap the right viewer
+     sheet to 46vw (~54% chat / ~46% material) so neither pane feels cramped. */
+  .dt-viewer-panel {
+    max-width: min(var(--viewer-width, 46vw), 46vw);
+  }
+  .chat-preview-shell[data-preview-open="false"][data-viewer-open="true"] {
+    padding-right: calc(
+      min(var(--viewer-width, 46vw), 46vw) + var(--viewer-inset)
+    );
+  }
+}
 @media (min-width: 1024px) {
   /* Docked beside the squeezed column it overlaps nothing — a whisper of
      depth is enough to separate it from the page. */
@@ -1275,6 +1287,22 @@ body[data-picker-open] .dt-breathing-text {
   }
   .chat-preview-shell[data-watching-open="true"] {
     padding-left: 64%;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  /* Tablet landscape: 58% video / 42% chat gives the conversation column
+     comfortable width beside the player. */
+  .dt-watching-shell {
+    width: 58%;
+  }
+  .chat-preview-shell[data-watching-open="true"] {
+    padding-left: 58%;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) and (orientation: portrait) {
+  /* Tablet portrait: keep overlay viewer sheets within 88vw for easy dismissal. */
+  .dt-viewer-panel {
+    max-width: 88vw;
   }
 }
 
@@ -1660,3 +1688,34 @@ a[href^="#dt-locator-"]:hover {
   font-size: 16px;
   line-height: 1.5;
 }
+
+/* ─── Mobile / Tablet PWA ergonomics ─────────────────────────────────────
+   Eliminate 300ms tap delay on interactive controls, ensure dynamic viewport
+   height (`100dvh`) baseline, and clear the iOS home indicator below docked
+   composers. */
+:root {
+  --app-dvh: 100dvh;
+}
+html,
+body {
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a,
+[role="button"],
+[role="tab"] {
+  touch-action: manipulation;
+}
+@media (max-width: 767.98px) {
+  [data-reading-composer] {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .watching-mobile-tabs {
+    min-height: 48px;
+  }
+  .watching-mobile-tabs button {
+    min-height: 44px;
+  }
+}
+

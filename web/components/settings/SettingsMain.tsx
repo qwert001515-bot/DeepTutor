@@ -49,7 +49,7 @@ export default function SettingsMain({ children }: { children: React.ReactNode }
       type="button"
       disabled={saving || applying}
       onClick={() => (hasUnsavedChanges ? setLeaving(true) : returnToApp())}
-      className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] font-medium text-foreground outline-none transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-40"
+      className="flex min-h-[44px] items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] font-medium text-foreground outline-none transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-40 md:min-h-0"
     >
       <ArrowLeft size={16} strokeWidth={1.7} />
       {t('Back to app')}
@@ -58,7 +58,7 @@ export default function SettingsMain({ children }: { children: React.ReactNode }
 
   return (
     <div
-      className="fixed inset-0 flex h-dvh overflow-hidden bg-[var(--background)]"
+      className="fixed inset-0 flex h-dvh h-[var(--app-dvh,100dvh)] overflow-hidden bg-[var(--background)]"
       data-settings-shell
     >
       <aside className="hidden w-[248px] shrink-0 flex-col border-r border-border/60 bg-[color-mix(in_srgb,var(--muted)_25%,var(--background))] md:flex">
@@ -66,14 +66,14 @@ export default function SettingsMain({ children }: { children: React.ReactNode }
         <SettingsNav />
       </aside>
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-border/50 px-3 md:hidden">
+        <div className="flex min-h-[56px] shrink-0 items-center justify-between border-b border-border/50 px-2 pt-[env(safe-area-inset-top)] md:hidden">
           {returnButton}
           <button
             type="button"
             aria-label={t('Settings sections')}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(true)}
-            className="rounded-md p-2 hover:bg-accent"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md hover:bg-accent"
           >
             <Menu size={20} />
           </button>

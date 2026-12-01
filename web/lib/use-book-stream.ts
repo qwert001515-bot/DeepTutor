@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { wsUrl } from "@/lib/api";
+import { resolveBrowserWebSocketUrl, wsUrl } from "@/lib/api";
 import type { BookWsEvent } from "@/lib/book-ws-operation";
 
 const BOOK_WS_PATH = "/ws/books";
@@ -46,7 +46,7 @@ export function useBookStream(
 
       let next: WebSocket;
       try {
-        next = new WebSocket(wsUrl(BOOK_WS_PATH));
+        next = new WebSocket(resolveBrowserWebSocketUrl(wsUrl(BOOK_WS_PATH)));
       } catch {
         scheduleReconnect();
         return;

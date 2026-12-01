@@ -1492,7 +1492,7 @@ export default memo(function ChatComposer({
                         aria-expanded={capMenuOpen}
                         onClick={() => onSetCapMenuOpen((v) => !v)}
                         aria-label={capabilityLabel(activeCap)}
-                        className={`inline-flex h-8 max-w-full items-center rounded-lg px-2 text-[14px] font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] ${
+                        className={`inline-flex min-h-[44px] max-w-full items-center rounded-lg px-2 text-[14px] font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] md:h-8 md:min-h-0 ${
                           capMenuOpen
                             ? "bg-[var(--primary)]/10 text-[var(--primary)]"
                             : "text-[var(--foreground)] hover:bg-[var(--muted)]/55"
@@ -1642,7 +1642,7 @@ export default memo(function ChatComposer({
                     type="button"
                     onClick={recorder.toggle}
                     disabled={recorder.state === "transcribing" || isStreaming}
-                    className={`group relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] transition-[background-color,color,transform] duration-150 active:scale-90 disabled:opacity-40 ${
+                    className={`group relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] transition-[background-color,color,transform] duration-150 active:scale-90 disabled:opacity-40 md:h-8 md:w-8 ${
                       recorder.state === "recording"
                         ? "bg-red-500/15 text-red-500"
                         : "text-[var(--muted-foreground)] hover:bg-[var(--muted)]/55 hover:text-[var(--foreground)]"
@@ -1677,7 +1677,7 @@ export default memo(function ChatComposer({
                       type="button"
                       onClick={onCancelStreaming}
                       aria-label={t("Stop generating")}
-                      className="relative ml-1 inline-grid h-8 w-8 shrink-0 place-items-center rounded-full text-[var(--muted-foreground)] ring-1 ring-inset ring-[var(--border)] transition-colors hover:text-[var(--foreground)] active:scale-95"
+                      className="relative ml-1 inline-grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--muted-foreground)] ring-1 ring-inset ring-[var(--border)] transition-colors hover:text-[var(--foreground)] active:scale-95 md:h-8 md:w-8"
                     >
                       <span className="pointer-events-none absolute -inset-[3px] rounded-full border-2 border-[color-mix(in_srgb,var(--primary)_15%,transparent)] border-t-[var(--primary)] animate-spin" />
                       <Square size={10} strokeWidth={2.6} className="fill-current" />
@@ -1689,7 +1689,7 @@ export default memo(function ChatComposer({
                     type="button"
                     onClick={handleSendButtonClick}
                     disabled={sendState === "idle"}
-                    className={`group relative ml-1 inline-grid h-8 w-8 shrink-0 place-items-center rounded-full transition-[background-color,box-shadow,transform] duration-200 active:scale-95 ${SEND_STATE_CLASS[sendState]}`}
+                    className={`group relative ml-1 inline-grid h-11 w-11 shrink-0 place-items-center rounded-full transition-[background-color,box-shadow,transform] duration-200 active:scale-95 md:h-8 md:w-8 ${SEND_STATE_CLASS[sendState]}`}
                     aria-label={sendLabel}
                   >
                     {sendState === "streaming" && (

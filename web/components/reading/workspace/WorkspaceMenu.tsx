@@ -74,7 +74,7 @@ export function WorkspaceMenu({
         <button
           type="button"
           onClick={() => setOpen((current) => !current)}
-          className="flex size-7 items-center justify-center rounded-md text-[var(--muted-foreground)] transition hover:bg-[var(--muted)]"
+          className="flex size-11 items-center justify-center rounded-md text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] md:size-7"
           aria-label={t("More")}
           aria-haspopup="menu"
           aria-expanded={open}
@@ -88,7 +88,7 @@ export function WorkspaceMenu({
           <div
             role="menu"
             aria-label={t("More")}
-            className="absolute right-0 top-8 z-40 max-h-[calc(100vh-4rem)] w-64 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--card)] p-1 text-[12px] shadow-md dark:bg-[var(--popover)]"
+            className="absolute right-0 top-11 z-40 max-h-[calc(100dvh-4rem)] w-64 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--card)] p-1 text-[12px] shadow-md dark:bg-[var(--popover)] md:top-8"
           >
             {groups.map(([key, heading, items], index) => {
               if (!items?.length) return null;

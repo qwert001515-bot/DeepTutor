@@ -44,6 +44,20 @@ function localNetworkHosts() {
   return hosts;
 }
 
+function parseCsvEnv(...values) {
+  const result = [];
+  for (const raw of values) {
+    if (!raw) continue;
+    for (const item of String(raw).split(",")) {
+      const trimmed = item.trim();
+      if (trimmed && !result.includes(trimmed)) {
+        result.push(trimmed);
+      }
+    }
+  }
+  return result;
+}
+
 const SETTINGS_DIR = path.resolve(__dirname, "..", "data", "user", "settings");
 const SYSTEM_SETTINGS = readJsonFile(path.join(SETTINGS_DIR, "system.json"));
 const AUTH_SETTINGS = readJsonFile(path.join(SETTINGS_DIR, "auth.json"));
@@ -53,14 +67,24 @@ const BACKEND_PORT = firstNonEmpty(
   "8001",
 );
 
-// Use data/user/settings as the frontend source of truth. Environment values
-// remain explicit deployment overrides for Docker/CI.
+// Server-side FastAPI target for Next.js rewrites and Proxy. Uses IPv4
+// loopback (`127.0.0.1`) rather than `localhost` so dual-stack Linux hosts
+// (such as Google Colab containers) do not resolve `::1` while uvicorn binds
+// IPv4 `0.0.0.0`.
+const BACKEND_PROXY_ORIGIN = firstNonEmpty(
+  process.env.DEEPTUTOR_API_BASE_URL,
+  `http://127.0.0.1:${BACKEND_PORT}`,
+).replace(/\/+$/, "");
+
+// Prefer same-origin relative proxying by default so external devices behind a
+// single tunnel (e.g. Cloudflare Tunnel) never receive a baked-in `localhost`
+// API origin. Explicit env/settings overrides remain supported for split-origin
+// deployments.
 const NEXT_PUBLIC_API_BASE = firstNonEmpty(
   process.env.NEXT_PUBLIC_API_BASE_EXTERNAL,
   SYSTEM_SETTINGS.next_public_api_base_external,
   process.env.NEXT_PUBLIC_API_BASE,
   SYSTEM_SETTINGS.next_public_api_base,
-  `http://localhost:${BACKEND_PORT}`,
 );
 
 const NEXT_PUBLIC_AUTH_ENABLED = normalizeBoolean(
@@ -161,19 +185,56 @@ const nextConfig = {
     ];
   },
 
+  // Single-port proxy: forward backend HTTP APIs, WebSocket endpoints, and
+  // static /files assets to the local FastAPI process so external devices
+  // connecting through a single tunnel (e.g. Cloudflare Tunnel) only need
+  // the frontend origin with no CORS or hardcoded localhost issues.
+  // Kept in `afterFiles` so dedicated App Router streaming upload handlers
+  // (`/api/knowledge-bases`, `/api/knowledge-bases/:kbName/upload`) still
+  // match first and stream multipart payloads without buffering.
+  async rewrites() {
+    return {
+      afterFiles: [
+        {
+          source: "/api/:path*",
+          destination: `${BACKEND_PROXY_ORIGIN}/api/:path*`,
+        },
+        {
+          source: "/ws",
+          destination: `${BACKEND_PROXY_ORIGIN}/ws`,
+        },
+        {
+          source: "/ws/:path*",
+          destination: `${BACKEND_PROXY_ORIGIN}/ws/:path*`,
+        },
+        {
+          source: "/files/:path*",
+          destination: `${BACKEND_PROXY_ORIGIN}/files/:path*`,
+        },
+      ],
+    };
+  },
+
   // Next.js 16 blocks cross-origin access to /_next/* dev resources (HMR
   // WebSocket, fonts, dev-only scripts) unless the request host is on this
   // allow-list. Without it, browsing http://127.0.0.1:<port>/ against a dev
   // server bound to localhost silently breaks client hydration — the SSR HTML
   // renders, but no React event handlers or effects ever attach.
-  // The same applies to a phone or tablet on the LAN: `next dev` advertises a
-  // "Network: http://<lan-ip>:<port>" address, and that host has to be on the
-  // list too or the device gets the identical hydrated-nothing shell — a
-  // top bar with an empty page under it. Detected rather than hard-coded so it
-  // follows whatever network this machine is on. Dev-only: `allowedDevOrigins`
-  // has no effect on `next build`/`next start`, and anyone who can reach the
-  // dev server on these addresses is already inside the LAN.
-  allowedDevOrigins: ["127.0.0.1", ...localNetworkHosts()],
+  // The same applies to a phone or tablet on the LAN or behind a Cloudflare
+  // Tunnel (`*.trycloudflare.com` or custom tunnel host via
+  // `DEEPTUTOR_ALLOWED_DEV_ORIGINS` / `ALLOWED_DEV_ORIGINS`). Dev-only:
+  // `allowedDevOrigins` has no effect on `next build`/`next start`.
+  allowedDevOrigins: [
+    "127.0.0.1",
+    "localhost",
+    "*.trycloudflare.com",
+    "*.colab.research.google.com",
+    ...localNetworkHosts(),
+    ...parseCsvEnv(
+      process.env.DEEPTUTOR_ALLOWED_DEV_ORIGINS,
+      process.env.ALLOWED_DEV_ORIGINS,
+    ),
+  ],
 
   // Turbopack configuration (used when running `npm run dev:turbo`)
   turbopack: {

@@ -16,7 +16,7 @@ import {
   type CSSProperties,
 } from "react";
 import { useAppShell } from "@/context/AppShellContext";
-import { ChevronsLeft, ChevronsRight, PanelLeftClose, Search, SquarePen } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, PanelLeftClose, Search, SquarePen, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useChatWorkspaces } from "@/hooks/useChatWorkspaces";
 
@@ -358,11 +358,11 @@ export function SidebarShell({
   return (
     <aside
       style={{ "--sidebar-width": `${resize.width}px` } as CSSProperties}
-      className={`${bodySlot ? "" : "dt-product-sidebar"} relative flex h-dvh w-[var(--sidebar-width)] max-w-[45vw] shrink-0 flex-col bg-[var(--secondary)] max-md:w-[220px] max-md:max-w-[85vw]`}
+      className={`${bodySlot ? "" : "dt-product-sidebar"} relative flex h-dvh h-[var(--app-dvh,100dvh)] w-[var(--sidebar-width)] max-w-[45vw] shrink-0 flex-col bg-[var(--secondary)] max-md:w-[min(288px,85vw)] max-md:max-w-[85vw] max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)]`}
     >
       {bodySlot ? (
         <div className="flex h-[52px] shrink-0 items-center justify-between px-4">
-          <Link href={brandHref} prefetch={false} className="group flex items-center gap-1.5">
+          <Link href={brandHref} prefetch={false} className="group flex min-h-[44px] items-center gap-1.5 md:min-h-0">
             <Image
               src="/brand/color-logo.png"
               alt="DeepTutor"
@@ -379,6 +379,16 @@ export function SidebarShell({
               className="h-[22px] w-auto transition-transform duration-200 group-hover:scale-105"
             />
           </Link>
+          {drawer ? (
+            <button
+              type="button"
+              onClick={() => drawer.close()}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)]/55 hover:text-[var(--foreground)] md:hidden"
+              aria-label={t("Close menu")}
+            >
+              <X size={18} />
+            </button>
+          ) : null}
           {/* The rail is a desktop affordance; in the drawer the scrim and the
               top-bar toggle already own "make this go away". */}
           <button
@@ -403,6 +413,16 @@ export function SidebarShell({
               <Search size={16} strokeWidth={1.7} />
             </button>
           </Tooltip>
+          {drawer ? (
+            <button
+              type="button"
+              onClick={() => drawer.close()}
+              className="dt-nav-icon md:hidden"
+              aria-label={t("Close menu")}
+            >
+              <X size={18} strokeWidth={1.7} />
+            </button>
+          ) : null}
           {/* The rail is a desktop affordance; in the drawer the scrim and the
               top-bar toggle already own "make this go away". */}
           <Tooltip label={t("Collapse sidebar")} side="bottom">

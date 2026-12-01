@@ -1907,14 +1907,14 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
       {/* ── Editor + Preview ── */}
       <div
         ref={splitContainerRef}
-        className={`relative flex min-h-0 flex-1 ${
+        className={`relative flex min-h-0 flex-1 flex-col lg:flex-row ${
           isResizingSplit ? "select-none" : ""
         }`}
       >
         {/* Editor panel */}
         {showEditor && (
           <div
-            className="flex min-h-0 flex-col"
+            className="flex min-h-0 flex-1 flex-col max-lg:!w-full lg:flex-none"
             style={{
               width: showPreview ? `${editorRatio * 100}%` : "100%",
             }}
@@ -1928,7 +1928,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
                   type="button"
                   aria-label={t("Collapse editor")}
                   onClick={() => setEditorCollapsed(true)}
-                  className="rounded p-0.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-0.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)] md:min-h-0 md:min-w-0"
                 >
                   <ChevronLeft size={14} />
                 </button>
@@ -1950,7 +1950,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
           </div>
         )}
 
-        {/* Draggable splitter (only when both panes are visible) */}
+        {/* Draggable splitter (only when both panes are visible side-by-side) */}
         {showEditor && showPreview && (
           <Tooltip label={t("Drag to resize, double-click to reset")}>
             <div
@@ -1974,7 +1974,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
                   setEditorRatio(0.5);
                 }
               }}
-              className="group relative z-10 flex h-full w-1 shrink-0 cursor-col-resize items-stretch bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
+              className="group relative z-10 hidden h-full w-1 shrink-0 cursor-col-resize items-stretch bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--primary)] lg:flex"
             >
               {/* Wider invisible hit-area so the handle is easy to grab */}
               <div className="absolute inset-y-0 -left-1.5 -right-1.5" />
@@ -1996,7 +1996,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
               type="button"
               onClick={() => setEditorCollapsed(false)}
               aria-label={t("Expand editor")}
-              className="flex h-full w-7 shrink-0 items-center justify-center text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+              className="flex h-11 w-full shrink-0 items-center justify-center border-b border-[var(--border)] text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)] lg:h-full lg:w-7 lg:border-b-0"
             >
               <ChevronRight size={14} />
             </button>
@@ -2009,7 +2009,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
               type="button"
               onClick={() => setPreviewCollapsed(false)}
               aria-label={t("Expand preview")}
-              className="flex h-full w-7 shrink-0 items-center justify-center text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+              className="flex h-11 w-full shrink-0 items-center justify-center border-t border-[var(--border)] text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)] lg:h-full lg:w-7 lg:border-t-0"
             >
               <ChevronLeft size={14} />
             </button>
@@ -2020,7 +2020,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
             from the editor now that the rule between them is gone. */}
         {showPreview && (
           <div
-            className="flex min-h-0 flex-col bg-[rgb(var(--dt-ink,55_53_47)/0.022)]"
+            className="flex min-h-0 flex-1 flex-col border-t border-[var(--border)] bg-[rgb(var(--dt-ink,55_53_47)/0.022)] max-lg:!w-full lg:flex-none lg:border-t-0"
             style={{
               width: showEditor ? `${(1 - editorRatio) * 100}%` : "100%",
             }}

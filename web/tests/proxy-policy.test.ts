@@ -67,6 +67,21 @@ test("backend proxy allows long-running agent requests", () => {
   );
 });
 
+test("next.config.js defines single-port backend rewrites and tunnel dev origins", async () => {
+  const nextConfig = require(path.resolve(process.cwd(), "next.config.js")) as {
+    rewrites?: () => Promise<{ afterFiles: Array<{ source: string; destination: string }> }>;
+    allowedDevOrigins?: string[];
+  };
+  assert.equal(typeof nextConfig.rewrites, "function");
+  const rules = await nextConfig.rewrites!();
+  const sources = rules.afterFiles.map((rule) => rule.source);
+  assert.deepEqual(sources, ["/api/:path*", "/ws", "/ws/:path*", "/files/:path*"]);
+  for (const rule of rules.afterFiles) {
+    assert.doesNotMatch(rule.destination, /localhost/);
+  }
+  assert.ok(nextConfig.allowedDevOrigins?.includes("*.trycloudflare.com"));
+});
+
 test("isCodexCallbackPath matches only the exact public callback path", () => {
   assert.equal(CODEX_CALLBACK_PATH, "/auth/callback");
   assert.equal(CODEX_CALLBACK_API_PATH, "/api/auth/openai-codex/callback");
@@ -111,6 +126,8 @@ test("isAuthExempt allows public static assets through the auth gate (issue #599
   assert.equal(isAuthExempt("/brand/color-word.png"), true);
   assert.equal(isAuthExempt("/brand/black-logo.png"), true);
   assert.equal(isAuthExempt("/brand/favicon-32x32.png"), true);
+  assert.equal(isAuthExempt("/brand/icon-192x192.png"), true);
+  assert.equal(isAuthExempt("/manifest.json"), true);
   assert.equal(isAuthExempt("/apple-touch-icon.png"), true);
   assert.equal(isAuthExempt("/provider-icons/openai.svg"), true);
   assert.equal(isAuthExempt("/pdfjs/wasm/openjpeg.wasm"), true);

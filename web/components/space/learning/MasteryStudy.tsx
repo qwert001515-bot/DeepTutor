@@ -613,7 +613,7 @@ export function MasteryStudy({
             <Tooltip label={t("Learning topics")} side="bottom">
               <Link
                 href={masteryTopicRoute(pathId)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)]/60 hover:text-[var(--foreground)]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)]/60 hover:text-[var(--foreground)] md:h-8 md:w-8"
                 aria-label={t("Learning topics")}
               >
                 <ArrowLeft className="h-4 w-4" />
@@ -657,7 +657,7 @@ export function MasteryStudy({
               type="button"
               onClick={() => setShowSaveModal(true)}
               disabled={!notebookSavePayload}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)]/60 hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)]/60 hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-40 md:h-8 md:w-8"
               aria-label={t("Save to Notebook")}
             >
               <BookmarkPlus className="h-4 w-4" />
@@ -666,7 +666,7 @@ export function MasteryStudy({
           <button
             type="button"
             onClick={() => setViewerOpen((open) => !open)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)]/60 hover:text-[var(--foreground)]"
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)]/60 hover:text-[var(--foreground)] md:h-8 md:w-8"
             aria-label={t("Activity")}
             aria-pressed={viewerOpen}
           >

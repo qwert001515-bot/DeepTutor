@@ -601,7 +601,7 @@ export function MediaReadingStage({
               <div
                 className={`relative aspect-video w-full overflow-hidden bg-black shadow-[0_18px_50px_rgba(0,0,0,.18)] ${
                   isFullscreen
-                    ? "mx-auto max-h-[calc(100vh-136px)] max-w-full rounded-lg"
+                    ? "mx-auto max-h-[calc(100dvh-136px)] max-w-full rounded-lg"
                     : "rounded-2xl"
                 }`}
               >
@@ -618,7 +618,7 @@ export function MediaReadingStage({
               <div
                 className={`relative aspect-video w-full overflow-hidden bg-black shadow-[0_18px_50px_rgba(0,0,0,.18)] ${
                   isFullscreen
-                    ? "mx-auto max-h-[calc(100vh-136px)] max-w-full rounded-lg"
+                    ? "mx-auto max-h-[calc(100dvh-136px)] max-w-full rounded-lg"
                     : "rounded-2xl"
                 }`}
               >

@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { activeWorkspaceId, navigateTask, rememberWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
-import { apiUrl, wsUrl } from "@/lib/api";
+import { apiUrl, resolveBrowserWebSocketUrl, wsUrl } from "@/lib/api";
 
 beforeEach(() => {
   sessionStorage.clear();
@@ -30,6 +30,15 @@ it("stays in the tab's workspace when a URL names none, and pins sockets", () =>
   window.history.replaceState(null, "", "/chat");
   expect(activeWorkspaceId()).toBe("");
   expect(socket).toBe("/ws?dt_workspace=ws_a");
+});
+
+it("resolves relative WebSocket paths against window.location without hardcoding localhost", () => {
+  const resolved = resolveBrowserWebSocketUrl(wsUrl("/ws"));
+  const expectedProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+  expect(resolved).toBe(`${expectedProtocol}//${window.location.host}/ws?dt_workspace=`);
+  expect(resolveBrowserWebSocketUrl("wss://tunnel.trycloudflare.com/ws")).toBe(
+    "wss://tunnel.trycloudflare.com/ws",
+  );
 });
 
 it("does not append workspace identity to external or signed URLs", () => {

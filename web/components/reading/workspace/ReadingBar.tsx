@@ -26,7 +26,7 @@ import { PageToolButtons, ReadAloudButton } from "./ReadAloudButton";
 import { WorkspaceMenu } from "./WorkspaceMenu";
 
 const ICON_BUTTON =
-  "flex size-7 shrink-0 items-center justify-center rounded-md transition hover:bg-[var(--muted)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent";
+  "flex size-11 shrink-0 items-center justify-center rounded-md transition hover:bg-[var(--muted)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent md:size-7";
 
 function BarButton({
   label,

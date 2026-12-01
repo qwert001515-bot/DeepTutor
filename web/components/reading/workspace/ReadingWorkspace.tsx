@@ -184,27 +184,40 @@ export function ReadingWorkspacePage() {
   const [isDesktopWide, setIsDesktopWide] = useState(false);
   // Where each panel stops being a sheet over the document and takes its own
   // column. Two thresholds, because the two panels dock at different widths:
-  // the navigator at `lg`, the companion at `xl` — the same two screens the
-  // grid's `lg:`/`xl:` classes use. The layout hook needs them as state rather
-  // than as CSS, since it reserves columns in pixels and must not do that while
-  // the panel it would size is still an overlay.
+  // the navigator at `lg`, the companion at `xl` — and on tablet landscape
+  // (`lg`..`xl` with landscape orientation) the companion also docks in a
+  // balanced 60/40 split beside the material, while tablet portrait
+  // (`md`..`lg` with portrait orientation) stacks material 55% / chat 45%.
   const [isDocked, setIsDocked] = useState(false);
+  const [isTabletPortrait, setIsTabletPortrait] = useState(false);
+  const [isTabletLandscape, setIsTabletLandscape] = useState(false);
   // The bar's place for the open document's title row (see ReaderPane).
   const [docSlot, setDocSlot] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    const tabletMin = window.matchMedia("(min-width: 768px)");
     const docked = window.matchMedia("(min-width: 1024px)");
     const wide = window.matchMedia("(min-width: 1280px)");
+    const portrait = window.matchMedia("(orientation: portrait)");
+    const landscape = window.matchMedia("(orientation: landscape)");
     const update = () => {
       setIsDocked(docked.matches);
       setIsDesktopWide(wide.matches);
+      setIsTabletPortrait(tabletMin.matches && !docked.matches && portrait.matches);
+      setIsTabletLandscape(docked.matches && !wide.matches && landscape.matches);
     };
     update();
+    tabletMin.addEventListener("change", update);
     docked.addEventListener("change", update);
     wide.addEventListener("change", update);
+    portrait.addEventListener("change", update);
+    landscape.addEventListener("change", update);
     return () => {
+      tabletMin.removeEventListener("change", update);
       docked.removeEventListener("change", update);
       wide.removeEventListener("change", update);
+      portrait.removeEventListener("change", update);
+      landscape.removeEventListener("change", update);
     };
   }, []);
   const [showSessions, setShowSessions] = useState(false);
@@ -252,15 +265,18 @@ export function ReadingWorkspacePage() {
     setCompanionOpen: setPreferredCompanionOpen,
     setNavigatorOpen,
   } = useReadingLearningMode(workspaceId);
+  const companionCanDock = isDesktopWide || isTabletLandscape;
   const { gridRef, ...panels } = useReadingPanelLayout({
-    // The navigator owns a column from `lg`; the companion only from `xl`.
+    // The navigator owns a column from `lg`; the companion docks at `xl` and
+    // on landscape tablets (`lg`..`xl` landscape) for a side-by-side split.
     enabled: isDocked,
     navigatorOpen: preferredNavigatorOpen,
     companionOpen,
-    companionDocked: isDesktopWide,
+    companionDocked: companionCanDock,
   });
   const { navigatorOpen, exitFocus } = panels;
-  const companionDocked = isDesktopWide && companionOpen;
+  const companionDocked = companionCanDock && companionOpen;
+  const companionStacked = isTabletPortrait && companionOpen;
   const setCompanionOpen = useCallback(
     (open: boolean) => {
       if (!open) exitFocus();
@@ -280,25 +296,33 @@ export function ReadingWorkspacePage() {
   } | null>(null);
 
   useEffect(() => {
-    // On narrower screens the source remains the base layer. The outline and
-    // companion open as intentional sheets instead of squeezing the reader
-    // into an unusable three-column layout.
+    // On narrower screens the source remains the base layer. On landscape
+    // tablets (`1024px–1279px` landscape) or `>= 1280px` desktop, the companion
+    // can stay open side-by-side without squeezing the reader into 3 columns.
     const frame = window.requestAnimationFrame(() => {
-      if (!window.matchMedia("(min-width: 1280px)").matches) {
+      const wide = window.matchMedia("(min-width: 1280px)").matches;
+      const tabletLand =
+        window.matchMedia("(min-width: 1024px)").matches &&
+        !wide &&
+        window.matchMedia("(orientation: landscape)").matches;
+      if (!wide && !tabletLand) {
         setCompanionOpen(false);
       }
     });
     return () => window.cancelAnimationFrame(frame);
   }, [setCompanionOpen]);
 
-  // The two panels are independent wherever at least one of them docks:
-  // opening one used to close the other at every width, so a learner could
-  // never see the outline and the conversation together. Below `lg` both are
-  // sheets over the document, and two sheets at once is just a mess.
+  // Below `xl`, keep at most one side panel open when on tablet landscape or
+  // narrower screens so the material column retains ~60% reading width.
   const toggleNavigator = useCallback(
     (open: boolean) => {
       exitFocus();
-      if (open && !window.matchMedia("(min-width: 1024px)").matches) {
+      const belowLg = !window.matchMedia("(min-width: 1024px)").matches;
+      const tabletLand =
+        window.matchMedia("(min-width: 1024px)").matches &&
+        !window.matchMedia("(min-width: 1280px)").matches &&
+        window.matchMedia("(orientation: landscape)").matches;
+      if (open && (belowLg || tabletLand)) {
         setCompanionOpen(false);
       }
       setNavigatorOpen(open);
@@ -307,7 +331,12 @@ export function ReadingWorkspacePage() {
   );
   const toggleCompanion = useCallback(
     (open: boolean) => {
-      if (open && !window.matchMedia("(min-width: 1024px)").matches) {
+      const belowLg = !window.matchMedia("(min-width: 1024px)").matches;
+      const tabletLand =
+        window.matchMedia("(min-width: 1024px)").matches &&
+        !window.matchMedia("(min-width: 1280px)").matches &&
+        window.matchMedia("(orientation: landscape)").matches;
+      if (open && (belowLg || tabletLand)) {
         setNavigatorOpen(false);
       }
       setCompanionOpen(open);
@@ -426,11 +455,14 @@ export function ReadingWorkspacePage() {
 
   // Panels below their docking width are sheets over the document, and a
   // sheet needs a scrim to close it by. The navigator docks at `lg`, the
-  // companion at `xl`; the scrim used to key on either one being open with a
-  // single `xl:hidden`, so at `lg` it dimmed a document the docked navigator
-  // was sitting beside and swallowed every click on the page.
+  // companion docks at `xl` and on landscape tablets (60/40 split), and stacks
+  // below the material on portrait tablets (55/45 split) without a scrim.
   const scrimClass =
-    companionOpen ? "xl:hidden" : navigatorOpen ? "lg:hidden" : "";
+    companionOpen && !companionDocked && !companionStacked
+      ? "xl:hidden"
+      : navigatorOpen
+        ? "lg:hidden"
+        : "";
   const materialReady =
     activeTab?.material.status === "ready" && !isMedia && Boolean(material);
 
@@ -445,6 +477,7 @@ export function ReadingWorkspacePage() {
       ref={mainRef}
       data-learning={learning ? "true" : undefined}
       data-reading-workspace=""
+      data-tablet-split={companionStacked ? "portrait" : companionDocked && isTabletLandscape ? "landscape" : undefined}
       className="reading-v2 dt-reading-desk flex h-full min-h-0 flex-col overflow-hidden bg-[var(--background)] text-[var(--foreground)] dark:bg-[var(--background)] dark:text-[var(--foreground)]"
     >
 
@@ -452,11 +485,17 @@ export function ReadingWorkspacePage() {
           companion runs the full height beside them as a sheet of its own. */}
       <div
         ref={gridRef}
-        className={`relative grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden ${
+        className={`relative grid min-h-0 flex-1 overflow-hidden ${
+          companionStacked
+            ? "grid-rows-[auto_minmax(0,55fr)_minmax(0,45fr)]"
+            : "grid-rows-[auto_minmax(0,1fr)]"
+        } ${
           companionOpen
-            ? navigatorOpen
-              ? "grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(184px,230px)_minmax(360px,1fr)] xl:grid-cols-[minmax(184px,230px)_minmax(360px,1fr)_5px_minmax(330px,420px)]"
-              : "grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(360px,1fr)_5px_minmax(330px,420px)]"
+            ? companionDocked && isTabletLandscape
+              ? "grid-cols-[minmax(0,3fr)_5px_minmax(320px,2fr)]"
+              : navigatorOpen
+                ? "grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(184px,230px)_minmax(360px,1fr)] xl:grid-cols-[minmax(184px,230px)_minmax(360px,1fr)_5px_minmax(330px,420px)]"
+                : "grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(360px,1fr)_5px_minmax(330px,420px)]"
             : navigatorOpen
               ? "grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(184px,230px)_minmax(0,1fr)]"
               : "grid-cols-[minmax(0,1fr)]"
@@ -644,12 +683,19 @@ export function ReadingWorkspacePage() {
             onClearSelection={() => setSelection(null)}
             onOpenLinker={openLinker}
             prefillInputRef={prefillInputRef}
+            layoutMode={
+              companionDocked
+                ? "docked"
+                : companionStacked
+                  ? "stacked"
+                  : "overlay"
+            }
             head={
               <CompanionHead
                 title={activeConversation?.title}
                 canStartOver={Boolean(activeConversation)}
                 onStartOver={newConversation}
-                focus={isDesktopWide ? { active: panels.companionFocus, toggle: panels.toggleFocus } : undefined}
+                focus={companionCanDock ? { active: panels.companionFocus, toggle: panels.toggleFocus } : undefined}
                 onClose={() => toggleCompanion(false)}
               />
             }

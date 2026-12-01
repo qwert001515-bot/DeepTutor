@@ -254,7 +254,7 @@ export default function ComposerResources({
         aria-expanded={open}
         aria-controls={id}
         onClick={() => (open ? close() : onOpenChange(true))}
-        className={`inline-flex h-8 items-center rounded-lg px-2 text-[14px] font-medium transition-colors hover:bg-[var(--muted)] ${configured ? "text-[var(--primary)]" : "text-[var(--muted-foreground)]"}`}
+        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg px-2 text-[14px] font-medium transition-colors hover:bg-[var(--muted)] md:h-8 md:min-h-0 md:min-w-0 ${configured ? "text-[var(--primary)]" : "text-[var(--muted-foreground)]"}`}
       >
         <span className="relative shrink-0">
           <Plus size={17} strokeWidth={1.7} />

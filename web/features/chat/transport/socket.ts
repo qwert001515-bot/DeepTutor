@@ -17,6 +17,8 @@ export type TurnSocketFactory = (url: string) => TurnSocket;
 export const SOCKET_CONNECTING = 0;
 export const SOCKET_OPEN = 1;
 
+import { resolveBrowserWebSocketUrl } from "@/shared/api/client";
+
 export function browserSocketFactory(url: string): TurnSocket {
-  return new WebSocket(url) as unknown as TurnSocket;
+  return new WebSocket(resolveBrowserWebSocketUrl(url)) as unknown as TurnSocket;
 }

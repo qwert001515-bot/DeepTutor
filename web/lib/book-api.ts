@@ -1,5 +1,5 @@
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
-import { apiFetch, apiUrl, wsUrl } from "@/lib/api";
+import { apiFetch, apiUrl, resolveBrowserWebSocketUrl, wsUrl } from "@/lib/api";
 import {
   BookSocketOperationError,
   runBookSocketOperation,
@@ -39,7 +39,9 @@ function requestOverSocket<T extends BookWsEvent>(
   resultType: string,
   onEvent?: (event: BookWsEvent) => void,
 ): Promise<T> {
-  return runBookSocketOperation<T>(() => new WebSocket(wsUrl(BOOK_WS_PATH)), {
+  return runBookSocketOperation<T>(
+    () => new WebSocket(resolveBrowserWebSocketUrl(wsUrl(BOOK_WS_PATH))),
+    {
     message,
     resultType,
     onEvent,
